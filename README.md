@@ -24,6 +24,10 @@ Base para el **Hackathon Ready Set Go! de JMD Learning**: un partido de fútbol 
 
 ## Probarlo
 
+**En línea, sin instalar nada:** https://davrv93.github.io/laboratorio-futbol-threejs/
+
+En tu computadora:
+
 ```bash
 node servidor.mjs
 ```
