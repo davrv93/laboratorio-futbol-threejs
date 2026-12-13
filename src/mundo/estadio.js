@@ -3,12 +3,13 @@
 
 import * as THREE from 'three';
 import { CAMPO, ARCO, AREA, PATROCINADORES } from '../config.js';
-import { texturaCanvas, fusionar, ubicar } from '../motor/geometria.js';
+import { texturaCanvas, fusionar, ubicar, mapaNormal, ruidoTile } from '../motor/geometria.js';
+import { Sky } from 'three/addons/objects/Sky.js';
 
 const L = CAMPO.largo, W = CAMPO.ancho;
 
-export function crearEstadio(escena) {
-  cielo(escena);
+export function crearEstadio(escena, renderer, sol) {
+  cielo(escena, renderer, sol);
   cesped(escena);
   lineas(escena);
   for (const lado of [-1, 1]) escena.add(arco(lado));
@@ -17,18 +18,25 @@ export function crearEstadio(escena) {
   torres(escena);
 }
 
-function cielo(escena) {
-  const g = new THREE.SphereGeometry(400, 32, 16);
-  const col = [], c = new THREE.Color(), alto = new THREE.Color('#5d93c9'), horizonte = new THREE.Color('#d8e6ef');
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const t = Math.max(0, p.getY(i) / 400);
-    c.copy(horizonte).lerp(alto, Math.pow(t, 0.55));
-    col.push(c.r, c.g, c.b);
-  }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  escena.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })));
-  escena.fog = new THREE.Fog('#cfdde6', 120, 380);
+// Cielo físico (dispersión atmosférica) y luz de ambiente sacada de ese mismo cielo:
+// los colores del cielo tiñen la luz que reciben jugadores, césped y tribunas.
+function cielo(escena, renderer, sol) {
+  const crear = () => {
+    const s = new Sky();
+    s.scale.setScalar(2500);
+    const u = s.material.uniforms;
+    u.turbidity.value = 2.6; u.rayleigh.value = 1.9; u.mieCoefficient.value = 0.005; u.mieDirectionalG.value = 0.82;
+    u.sunPosition.value.copy(sol).normalize();
+    return s;
+  };
+  escena.add(crear());
+  const pm = new THREE.PMREMGenerator(renderer);
+  const solo = new THREE.Scene();
+  solo.add(crear());
+  escena.environment = pm.fromScene(solo, 0, 1, 3000).texture;
+  escena.environmentIntensity = 0.38;
+  pm.dispose();
+  escena.fog = new THREE.Fog('#b9cad8', 180, 700);
 }
 
 function cesped(escena) {
@@ -57,7 +65,10 @@ function cesped(escena) {
     gasto(margen * pxm + 2 * pxm, h / 2, 4 * pxm);
     gasto(w - margen * pxm - 2 * pxm, h / 2, 4 * pxm);
   });
-  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+  // Relieve del césped: hojas cortas en todas direcciones (se repite cada 0,5 m)
+  const relieve = mapaNormal(256, (x, y) => ruidoTile(x, y, 64, 1) * 0.6 + ruidoTile(x, y, 16, 2) * 0.4, 3);
+  relieve.repeat.set(ancho * 2, alto * 2);
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, normalMap: relieve, normalScale: new THREE.Vector2(0.55, 0.55), envMapIntensity: 0.6 }));
   suelo.rotation.x = -Math.PI / 2;
   suelo.receiveShadow = true;
   escena.add(suelo);

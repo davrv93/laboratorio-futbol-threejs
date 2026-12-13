@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { CAMPO, ARCO, AREA, JUGADOR, FORMACION, EQUIPOS, DURACION_MIN, BALON } from '../config.js';
 import { Balon, velocidadPaseRaso } from '../motor/fisica.js';
-import { crearCuerpo, animar } from '../mundo/cuerpo.js';
+import { crearCuerpo, animar, elegirDetalle } from '../mundo/cuerpo.js';
 import { crearBalon3d } from '../mundo/balon3d.js';
 
 const L = CAMPO.largo, W = CAMPO.ancho, R = BALON.radio, G = 9.81;
@@ -637,6 +637,11 @@ export class Partido {
   }
 
   // ------------------------------------------------------------ dibujo
+  // Malla fina para los jugadores cerca de la cámara principal; liviana para el resto.
+  detalle(camara, fino) {
+    for (const j of this.todos) elegirDetalle(j.cuerpo, camara.position.distanceTo(j.cuerpo.raiz.position), fino);
+  }
+
   actualizarVisual(dt) {
     for (const j of this.todos) {
       const c = j.cuerpo;

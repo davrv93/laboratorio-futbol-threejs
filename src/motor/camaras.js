@@ -14,7 +14,7 @@ export class Director {
     this.claves = Object.keys(vistas);
     this.camaras = {};
     for (const k of this.claves) {
-      const cam = new THREE.PerspectiveCamera(vistas[k].fov || 45, 16 / 9, 0.1, 600);
+      const cam = new THREE.PerspectiveCamera(vistas[k].fov || 45, 16 / 9, 0.1, 3000);
       cam.userData.mira = new THREE.Vector3();
       cam.userData.primera = true;
       this.camaras[k] = cam;
@@ -74,20 +74,28 @@ export class Director {
     }
   }
 
-  dibujar() {
+  // cine (opcional): posproceso para la vista principal; los recuadros se dibujan directo.
+  dibujar(dt = 0) {
     const r = this.renderer, cv = r.domElement;
     const ancho = cv.clientWidth, alto = cv.clientHeight;
     r.shadowMap.needsUpdate = true;          // la sombra se calcula una vez por cuadro, no por ventana
-    r.setScissorTest(true);
-    for (const rect of this.rectangulos(ancho, alto)) {
+    const rects = this.rectangulos(ancho, alto);
+    rects.forEach((rect, i) => {
       const cam = this.camaras[rect.clave];
       cam.aspect = rect.w / rect.h;
       cam.updateProjectionMatrix();
+      if (i === 0 && this.cine) {
+        r.setScissorTest(false);
+        r.setViewport(0, 0, ancho, alto);
+        this.cine.dibujar(cam, dt);
+        return;
+      }
+      r.setScissorTest(true);
       const y = alto - rect.y - rect.h;      // WebGL cuenta desde abajo
       r.setViewport(rect.x, y, rect.w, rect.h);
       r.setScissor(rect.x, y, rect.w, rect.h);
       r.render(this.escena, cam);
-    }
+    });
     r.setScissorTest(false);
   }
 

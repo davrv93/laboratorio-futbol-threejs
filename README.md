@@ -5,11 +5,17 @@ Base para el **Hackathon Ready Set Go! de JMD Learning**: un partido de fútbol 
 
 - **Three.js solo dibuja.** El bucle, la física, la entrada, las cámaras y la IA son código
   propio, en archivos cortos que se pueden leer.
-- **Los jugadores no son conos ni círculos, y tampoco son un modelo 3D descargado.** Cada uno
-  es UNA malla con piel continua y esqueleto de 14 huesos, generada con código: cadera,
-  cintura, pecho, hombros caídos, bíceps, pantorrillas, manos con pulgar, botas, cara esculpida
-  (mandíbula, nariz, cejas, orejas) y pelo. Rodillas, codos y hombros se doblan sin que se vean
-  piezas sueltas. La carrera, la patada y la estirada del arquero se calculan cuadro a cuadro.
+- **Los jugadores no son conos ni círculos, y tampoco son un modelo 3D descargado.** El cuerpo
+  se esculpe con código usando campos de distancia: cada músculo (deltoides, bíceps, cuádriceps,
+  gemelos), el cráneo y los rasgos de la cara (mandíbula, pómulos, nariz, labios, párpados,
+  orejas) son formas simples que se funden como arcilla. La camiseta, el short, las medias y el
+  pelo son el mismo cuerpo inflado y cortado en el dobladillo. Después se convierte en
+  triángulos (surface nets) y se le pone un esqueleto de 14 huesos con pesos de piel, así que
+  rodillas, codos y hombros se doblan sin piezas sueltas. Hay dos niveles de detalle: el fino
+  para cámaras cercanas y el liviano para las lejanas.
+- **Imagen de cine.** Cielo físico que ilumina la escena, materiales PBR con relieve (trama de
+  la tela, poros, hebras de pelo, césped), oclusión ambiental (GTAO), bloom y una etapa de color
+  con viñeta, grano y aberración. La tecla `G` cambia entre calidad rápida, media y cine.
 - **No hace falta instalar nada.** Solo Node 18 o más nuevo, en Windows, Mac o Linux.
 
 ![Cámara del jugador con el mosaico de cámaras](docs/captura.png)
@@ -91,7 +97,7 @@ esté sonando. El navegador recién deja sonar audio después del primer clic o 
 index.html            la página y el estilo del HUD
 servidor.mjs          servidor local sin dependencias
 exportar.mjs          empaqueta todo en un solo HTML (también sin dependencias)
-vendor/               Three.js 0.170 (licencia MIT)
+vendor/               Three.js 0.170 y sus addons de posproceso y cielo (licencia MIT)
 src/
   config.js           medidas, colores, formación, patrocinadores, narrador
   main.js             arma la escena y conecta todo
@@ -101,9 +107,11 @@ src/
     camaras.js        director de cámaras y dibujo en varias ventanas (setViewport + setScissor)
     entrada.js        teclado y mando → acciones
     eventos.js        avisos entre partes («gol», «tiro»…)
-    geometria.js      modelar con código y juntar piezas en una sola malla
+    geometria.js      modelar con código, texturas y mapas de relieve procedurales
+    cine.js           posproceso: GTAO, bloom y etapa de color
   mundo/
-    cuerpo.js         el jugador (malla con piel y esqueleto) y su animación procedural
+    anatomia.js       el cuerpo esculpido con campos de distancia y su extracción a triángulos
+    cuerpo.js         zonas, pesos de piel, ojos, número y la animación procedural
     balon3d.js        el balón de 12 pentágonos pintado por vértice
     estadio.js        césped, líneas, arcos, vallas, tribunas y torres de luz
   juego/

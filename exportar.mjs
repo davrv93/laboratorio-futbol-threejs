@@ -26,14 +26,19 @@ function cargar(ruta) {
   if (modulos.has(ruta)) return;
   modulos.set(ruta, null);
   let codigo = readFileSync(join(raiz, ruta), 'utf8');
-  codigo = codigo.replace(/^import \* as THREE from 'three';\s*$/m, '');
-  codigo = codigo.replace(/^import \{([^}]+)\} from '(\.{1,2}\/[^']+)';\s*$/gm, (_, nombres, rel) => {
-    const dep = posix.normalize(posix.join(posix.dirname(ruta), rel));
+  codigo = codigo.replace(/^import \* as THREE from 'three';[ \t]*$/m, '');
+  codigo = codigo.replace(/^import\s*\{([^}]*)\}\s*from\s*'([^']+)';?[ \t]*$/gm, (_, nombres, origen) => {
+    const lista = nombres.replace(/\s+as\s+/g, ': ').replace(/\s+/g, ' ').trim();
+    if (origen === 'three') return `const { ${lista} } = THREE;`;
+    const dep = origen.startsWith('three/addons/')
+      ? 'vendor/addons/' + origen.slice('three/addons/'.length)
+      : posix.normalize(posix.join(posix.dirname(ruta), origen));
     cargar(dep);
-    return `const {${nombres}} = __m[${JSON.stringify(dep)}];`;
+    return `const { ${lista} } = __m[${JSON.stringify(dep)}];`;
   });
   const exportados = [];
   codigo = codigo.replace(/^export (async function|function|class|const|let) (\w+)/gm, (_, tipo, nombre) => { exportados.push(nombre); return `${tipo} ${nombre}`; });
+  codigo = codigo.replace(/^export\s*\{([^}]*)\};?[ \t]*$/gm, (_, nombres) => { exportados.push(...nombres.split(',').map((n) => n.trim()).filter(Boolean)); return ''; });
   const resto = codigo.match(/^\s*(import|export)\b.*$/m);
   if (resto) throw new Error(`${ruta}: no sé empaquetar esta línea → ${resto[0].trim()}`);
   modulos.set(ruta, `// ── ${ruta}\n__m[${JSON.stringify(ruta)}] = (() => {\n${codigo}\nreturn { ${exportados.join(', ')} };\n})();\n`);
