@@ -37,6 +37,7 @@ class Jugador {
     const k = EQUIPOS[equipo], a = this.arquero ? k.arquero : k;
     this.cuerpo = crearCuerpo({
       camiseta: a.camiseta, short: a.short, medias: a.medias, detalle: k.detalle, botas: k.botas,
+      guantes: this.arquero ? (equipo === 0 ? '#c8ef4a' : '#f6a33a') : null,
       numero: NUMEROS[i], semilla: equipo * 7 + i * 3 + 1,
     });
     escena.add(this.cuerpo.raiz);

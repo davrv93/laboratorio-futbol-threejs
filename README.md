@@ -6,12 +6,15 @@ Base para el **Hackathon Ready Set Go! de JMD Learning**: un partido de fútbol 
 - **Three.js solo dibuja.** El bucle, la física, la entrada, las cámaras y la IA son código
   propio, en archivos cortos que se pueden leer.
 - **Los jugadores no son conos ni círculos, y tampoco son un modelo 3D descargado.** Cada uno
-  es un muñeco de 13 huesos hecho con código: torso, short, brazos, piernas, botas, cabeza
-  con pelo y número en la espalda. La carrera, la patada y la estirada del arquero se calculan
-  cuadro a cuadro.
+  es UNA malla con piel continua y esqueleto de 14 huesos, generada con código: cadera,
+  cintura, pecho, hombros caídos, bíceps, pantorrillas, manos con pulgar, botas, cara esculpida
+  (mandíbula, nariz, cejas, orejas) y pelo. Rodillas, codos y hombros se doblan sin que se vean
+  piezas sueltas. La carrera, la patada y la estirada del arquero se calculan cuadro a cuadro.
 - **No hace falta instalar nada.** Solo Node 18 o más nuevo, en Windows, Mac o Linux.
 
 ![Cámara del jugador con el mosaico de cámaras](docs/captura.png)
+
+![Primer plano de los jugadores](docs/primer-plano.png)
 
 ## Probarlo
 
@@ -100,7 +103,7 @@ src/
     eventos.js        avisos entre partes («gol», «tiro»…)
     geometria.js      modelar con código y juntar piezas en una sola malla
   mundo/
-    cuerpo.js         el jugador articulado y su animación procedural
+    cuerpo.js         el jugador (malla con piel y esqueleto) y su animación procedural
     balon3d.js        el balón de 12 pentágonos pintado por vértice
     estadio.js        césped, líneas, arcos, vallas, tribunas y torres de luz
   juego/
